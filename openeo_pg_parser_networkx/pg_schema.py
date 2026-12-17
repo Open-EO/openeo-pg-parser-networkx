@@ -232,7 +232,7 @@ class Year(RootModel):
     def __repr__(self):
         return self.root.__repr__()
 
-    def __gt__(self, date1):
+    def __gt__(self, date1: Year | Date | DateTime) -> bool:
         return self.root > date1.root
 
 
