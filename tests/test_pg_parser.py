@@ -302,6 +302,7 @@ def test_temporal_intervals(get_process_graph_with_args):
             ['1995-01-30', None],
             ['15:00:00', '1990-01-01T20:00:00'],
             ['2022-09-01 00:00:00+00:00', '2023-01-01 00:00:00+00:00'],
+            ['2022', '2023'],
         ]
     }
     pg = get_process_graph_with_args(argument1)
@@ -334,6 +335,10 @@ def test_temporal_intervals(get_process_graph_with_args):
     assert isinstance(fourth_interval.start, DateTime)
     assert isinstance(fourth_interval.end, DateTime)
 
+    year_interval = parsed_intervals[-1]
+    assert isinstance(year_interval.start, Year)
+    assert isinstance(year_interval.end, Year)
+
 
 def test_invalid_temporal_intervals():
     with pytest.raises(ValidationError):
@@ -350,6 +355,8 @@ def test_invalid_temporal_intervals():
         TemporalInterval.model_validate(['13:00:00', None])
     with pytest.raises(ValidationError):
         TemporalInterval.model_validate(['13:00:00', '14:00:00'])
+    with pytest.raises(ValidationError):
+        TemporalInterval.model_validate(['2023', '2022'])
 
 
 def test_duration(get_process_graph_with_args):
