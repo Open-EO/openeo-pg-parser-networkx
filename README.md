@@ -26,7 +26,7 @@ Currently Python versions 3.10-3.14 are supported.
 
 **Parse a JSON OpenEO process graph:**
 
-```
+```python
 from openeo_pg_parser_networkx import OpenEOProcessGraph
 
 EVI_GRAPH_PATH = "../tests/data/graphs/pg-evi-example.json"
@@ -69,7 +69,7 @@ To execute a process graph, `OpenEOProcessGraph` needs to know which Python code
 The `ProcessRegistry` object also allows registering wrapper functions that will be wrapped around each registered process implementation.
 See [openeo-processes-dask](https://github.com/Open-EO/openeo-processes-dask/blob/main/openeo_processes_dask/core.py) for an example of a wrapper function that resolves incoming parameters.
 
-```
+```python
 from openeo_pg_parser_networkx import ProcessRegistry
 
 from openeo_processes_dask.process_implementations import apply, ndvi, multiply, load_collection, save_result
@@ -91,14 +91,14 @@ If using a single value the default namespace is "predefined".
 
 Addressing entire namespaces can be done by using None as the value for process_id.
 
-```
+```python
 process_registry["namespace", "process_id"] = process
 process_registry["namespace", None] = processes
 
 ```
 This logic can be extended to all functionalities.
 
-```
+```python
 process = process_registry["namespace", "process_id"] # gets the single process named "process_id" in the namespace "namespace"
 processes = process_registry["namespace", None] # gets the entire namespace "namespace"
 
@@ -112,13 +112,13 @@ del process_registry["namespace", None] # deletes the entire namespace "namespac
 
 **Build an executable callable from the process graph:**
 
-```
+```python
 pg_callable = parsed_graph.to_callable(process_registry=process_registry)
 ```
 
 **Execute that callable like a normal Python function:**
 
-```
+```python
 pg_callable
 ```
 
