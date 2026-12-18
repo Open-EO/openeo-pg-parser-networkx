@@ -18,17 +18,7 @@ from geojson_pydantic import (
     MultiPolygon,
     Polygon,
 )
-from pydantic import (
-    BaseModel,
-    Field,
-    RootModel,
-    StringConstraints,
-    ValidationError,
-    constr,
-    field_validator,
-    model_validator,
-    validator,
-)
+from pydantic import BaseModel, Field, RootModel, StringConstraints, field_validator
 
 logger = logging.getLogger(__name__)
 
@@ -231,6 +221,9 @@ class Year(RootModel):
 
     def __repr__(self):
         return self.root.__repr__()
+
+    def __gt__(self, date1: Year | Date | DateTime) -> bool:
+        return self.root > date1.root
 
 
 class Duration(RootModel):
