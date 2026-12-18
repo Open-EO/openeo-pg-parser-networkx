@@ -302,6 +302,8 @@ def test_temporal_intervals(get_process_graph_with_args):
             ['1995-01-30', None],
             ['15:00:00', '1990-01-01T20:00:00'],
             ['2022-09-01 00:00:00+00:00', '2023-01-01 00:00:00+00:00'],
+            ['2022-09-01 00:00:00+00:00', '2023'],
+            ['2022', '2023'],
         ]
     }
     pg = get_process_graph_with_args(argument1)
@@ -310,12 +312,16 @@ def test_temporal_intervals(get_process_graph_with_args):
         .process_graph[TEST_NODE_KEY]
         .arguments["temporal_intervals"]
     )
+
     assert isinstance(parsed_intervals, TemporalIntervals)
 
     first_interval = parsed_intervals[0]
     second_interval = parsed_intervals[1]
     third_interval = parsed_intervals[2]
     fourth_interval = parsed_intervals[3]
+    fifth_interval = parsed_intervals[4]
+    sixth_interval = parsed_intervals[5]
+    year_interval = parsed_intervals[6]
 
     assert isinstance(first_interval, TemporalInterval)
     assert isinstance(first_interval.start, DateTime)
@@ -334,6 +340,19 @@ def test_temporal_intervals(get_process_graph_with_args):
     assert isinstance(fourth_interval.start, DateTime)
     assert isinstance(fourth_interval.end, DateTime)
 
+    assert isinstance(fifth_interval, TemporalInterval)
+    assert isinstance(fifth_interval.start, DateTime)
+    assert isinstance(fifth_interval.end, DateTime)
+
+    assert isinstance(sixth_interval, TemporalInterval)
+    assert isinstance(sixth_interval.start, DateTime)
+    assert isinstance(sixth_interval.end, Year)
+
+    assert isinstance(year_interval, TemporalInterval)
+    assert isinstance(year_interval.start, Year)
+    assert isinstance(year_interval.end, Year)
+    assert year_interval.end.root > year_interval.start.root
+
 
 def test_invalid_temporal_intervals():
     with pytest.raises(ValidationError):
@@ -350,6 +369,8 @@ def test_invalid_temporal_intervals():
         TemporalInterval.model_validate(['13:00:00', None])
     with pytest.raises(ValidationError):
         TemporalInterval.model_validate(['13:00:00', '14:00:00'])
+    with pytest.raises(ValidationError):
+        TemporalInterval.model_validate(['2023', '2022'])
 
 
 def test_duration(get_process_graph_with_args):
@@ -383,11 +404,9 @@ def test_datetime(get_process_graph_with_args):
 def test_date(get_process_graph_with_args):
     argument_valid = {'date': '1975-05-21'}
     pg = get_process_graph_with_args(argument_valid)
-    print(pg)
     parsed_arg = (
         ProcessGraph.model_validate(pg).process_graph[TEST_NODE_KEY].arguments["date"]
     )
-    print(parsed_arg)
     assert isinstance(parsed_arg, Date)
     assert isinstance(parsed_arg.root, datetime.datetime)
     assert parsed_arg.to_numpy() == np.datetime64(argument_valid["date"])
