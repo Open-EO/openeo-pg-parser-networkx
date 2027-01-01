@@ -447,3 +447,39 @@ def test_time(get_process_graph_with_args):
     with pytest.raises(ValidationError):
         DateTime.model_validate('22:00:80')
         DateTime.model_validate('0001')
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "+inf",
+        "-inf",
+        "inf",
+        "Infinity",
+        "-Infinity",
+        "nan",
+        "NaN",
+        "1.23",
+        "42",
+        "true",
+        "false",
+    ],
+)
+def test_numeric_and_infinity_strings_stay_strings(get_process_graph_with_args, value):
+    pg = get_process_graph_with_args({"x": value})
+    parsed_arg = (
+        ProcessGraph.model_validate(pg).process_graph[TEST_NODE_KEY].arguments["x"]
+    )
+    assert isinstance(parsed_arg, str)
+    assert parsed_arg == value
+
+
+def test_actual_numbers_and_booleans_preserve_types(get_process_graph_with_args):
+    pg = get_process_graph_with_args(
+        {"i": 42, "f": 1.23, "b_true": True, "b_false": False}
+    )
+    args = ProcessGraph.model_validate(pg).process_graph[TEST_NODE_KEY].arguments
+    assert type(args["i"]) is int and args["i"] == 42
+    assert type(args["f"]) is float and args["f"] == 1.23
+    assert type(args["b_true"]) is bool and args["b_true"] is True
+    assert type(args["b_false"]) is bool and args["b_false"] is False

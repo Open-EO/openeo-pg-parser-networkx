@@ -18,7 +18,16 @@ from geojson_pydantic import (
     MultiPolygon,
     Polygon,
 )
-from pydantic import BaseModel, Field, RootModel, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    RootModel,
+    StrictBool,
+    StrictFloat,
+    StrictInt,
+    StringConstraints,
+    field_validator,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -78,9 +87,9 @@ class ProcessNode(BaseModel, arbitrary_types_allowed=True):
                 TemporalIntervals,
                 # GeoJson, disable while https://github.com/developmentseed/geojson-pydantic/issues/92 is open
                 Time,
-                int,
-                float,
-                bool,
+                StrictBool,
+                StrictInt,
+                StrictFloat,
                 list,
                 dict,
                 str,
